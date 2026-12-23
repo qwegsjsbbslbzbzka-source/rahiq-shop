@@ -639,12 +639,13 @@ main{padding:12px;max-width:760px;margin:0 auto}
       b.type = "button";
       if(activeG === val) b.className = "on";
       b.textContent = label;
-      b.onclick = function(){ activeG = val; closeSecSheet(); buildChips(); renderGrid(); };
+      b.onclick = function(){ activeG = val; closeSecSheet(); buildChips(); renderGrid(); syncHistoryTag(); };
       box.appendChild(b);
     };
     mk("", "الكل");
     for(var i = 0; i < list.length; i++) mk(list[i], list[i]);
     sheet.hidden = false;
+    pushUI("sheet");
   }
 
   function closeSecSheet(){
@@ -657,7 +658,15 @@ main{padding:12px;max-width:760px;margin:0 auto}
     b.type = "button";
     b.className = "chip" + (activeG === val ? " on" : "");
     b.textContent = label;
-    b.onclick = function(){ activeG = val; buildChips(); renderGrid(); };
+    b.onclick = function(){
+      if(activeG === val) return;
+      var wasIn = !!activeG;
+      activeG = val;
+      buildChips();
+      renderGrid();
+      if(val){ if(wasIn) replaceUI("section"); else pushUI("section"); }
+      else if(wasIn){ replaceUI("home"); }
+    };
     chipsEl.appendChild(b);
   }
 
@@ -728,44 +737,40 @@ main{padding:12px;max-width:760px;margin:0 auto}
   function openPanel(){ panelEl.classList.add("open"); openEl.classList.add("up"); openEl.setAttribute("aria-expanded","true"); }
   function closePanel(){ panelEl.classList.remove("open"); openEl.classList.remove("up"); openEl.setAttribute("aria-expanded","false"); }
 
+  function pushUI(tag){ try{ history.pushState({ rahiq: tag }, ""); }catch(e){} }
+  function replaceUI(tag){ try{ history.replaceState({ rahiq: tag }, ""); }catch(e){} }
+  function scrollTopNow(){ try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){ window.scrollTo(0, 0); } }
+  function syncHistoryTag(){ replaceUI(activeG ? "section" : "home"); }
+
   openEl.onclick = function(){
     if(!items().length) return;
-    if(panelEl.classList.contains("open")) closePanel(); else openPanel();
+    if(panelEl.classList.contains("open")){ closePanel(); syncHistoryTag(); }
+    else { openPanel(); pushUI("panel"); }
   };
+
   (function(){
     var sheet = document.getElementById("secSheet"), cl = document.getElementById("secClose");
-    if(cl) cl.onclick = closeSecSheet;
-    if(sheet) sheet.addEventListener("click", function(e){ if(e.target === sheet) closeSecSheet(); });
+    if(cl) cl.onclick = function(){ closeSecSheet(); syncHistoryTag(); };
+    if(sheet) sheet.addEventListener("click", function(e){ if(e.target === sheet){ closeSecSheet(); syncHistoryTag(); } });
   })();
 
-  /* زر الرجوع: يقفل أي حاجة مفتوحة، يطلع لأول الصفحة، وبعد كده يخرج طبيعي */
+  /* زر الرجوع بالترتيب: قايمة/سلة مفتوحة ← قسم ← أول الصفحة ← خروج */
   (function(){
-    function arm(){ try{ history.pushState({ rahiqBack: 1 }, ""); }catch(e){} }
-    arm();
+    try{ history.replaceState({ rahiq: "home" }, ""); }catch(e){}
+    pushUI("guard");
     window.addEventListener("popstate", function(){
       var sec = document.getElementById("secSheet");
       var ios = document.getElementById("iosSheet");
-      if(sec && !sec.hidden){ closeSecSheet(); arm(); return; }
-      if(ios && !ios.hidden){ ios.hidden = true; arm(); return; }
-      if(panelEl.classList.contains("open")){ closePanel(); arm(); return; }
+      if(sec && !sec.hidden){ closeSecSheet(); pushUI("guard"); return; }
+      if(ios && !ios.hidden){ ios.hidden = true; pushUI("guard"); return; }
+      if(panelEl.classList.contains("open")){ closePanel(); pushUI("guard"); return; }
+      if(activeG){ activeG = ""; buildChips(); renderGrid(); scrollTopNow(); pushUI("guard"); return; }
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-      if(y > 24){ try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){ window.scrollTo(0, 0); } arm(); return; }
+      if(y > 24){ scrollTopNow(); pushUI("guard"); return; }
       try{ history.back(); }catch(e){}
     });
   })();
-  function sendOrder(e){
-    if(e) e.preventDefault();
-    if(waEl.getAttribute("aria-disabled") === "true") return;
-    var list = items(), total = 0, poa = false, i, x;
-    for(i = 0; i < list.length; i++){
-      x = list[i];
-      if(x.p.p === null) poa = true; else total += x.p.p * x.q;
-    }
-    if(!list.length) return;
-    location.href = waLink(list, total, poa);
-  }
-  waEl.addEventListener("click", sendOrder);
-  if(wa2El) wa2El.addEventListener("click", sendOrder);
+
   qEl.addEventListener("input", renderGrid);
 
   /* ---------- data ---------- */
