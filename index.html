@@ -16,7 +16,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="منظفات رحيق">
+<meta name="apple-mobile-web-app-title" content="متجر رحيق">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>متجر رحيق</title>
 <meta name="description" content="متجر رحيق — منظفات ومنتجات تنظيف في ملوي. اختار الأصناف وابعت طلبك على واتساب.">
@@ -24,7 +24,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
 <style>
 :root{
   --brand:#0d7a6f;--brand-dark:#0a5f56;--accent:#f59e0b;
-  --ink:#14201f;--muted:#6b7a78;--line:#e6ebe9;--bg:#f4f6f5;
+  --ink:#14201f;--muted:#6b7a78;--line:#d7e4f4;--bg:#e9f1fb;
   --bar:76px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -72,8 +72,8 @@ header > *{max-width:760px;margin-inline:auto}
 #statusbar button{background:#7a5200;color:#fff;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;flex:0 0 auto}
 /* هيكل تحميل */
 .card.sk{pointer-events:none}
-.skbox{background:linear-gradient(100deg,#eef1f0 30%,#f8faf9 50%,#eef1f0 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
-.skline{height:12px;border-radius:6px;background:#eef1f0;margin:9px 0}
+.skbox{background:linear-gradient(100deg,#e2ecf9 30%,#f2f7fe 50%,#e2ecf9 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+.skline{height:12px;border-radius:6px;background:#e2ecf9;margin:9px 0}
 .skline.short{width:55%}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .card .add[disabled]{opacity:.5}
@@ -93,7 +93,7 @@ header > *{max-width:760px;margin-inline:auto}
 }
 #q{
   width:100%;padding:11px 40px 11px 14px;border-radius:12px;
-  border:1.5px solid var(--line);background:#f8faf9;font-size:15px;outline:none;
+  border:1.5px solid var(--line);background:#f5f9fe;font-size:15px;outline:none;
   transition:border-color .15s,background .15s;
 }
 #q:focus{border-color:var(--brand);background:#fff}
@@ -146,14 +146,14 @@ main{padding:12px;max-width:760px;margin:0 auto}
 }
 .add:active{transform:scale(.95)}
 .stepper{
-  display:flex;align-items:center;gap:2px;background:#eef5f4;border-radius:999px;padding:3px;
+  display:flex;align-items:center;gap:2px;background:#e7f0fb;border-radius:999px;padding:3px;
 }
 .stepper button{
   width:30px;height:30px;border-radius:999px;background:#fff;color:var(--brand-dark);
   font-size:18px;font-weight:800;line-height:1;display:grid;place-items:center;
   box-shadow:0 1px 3px rgba(16,40,38,.14);
 }
-.stepper button:active{background:#e3eceb}
+.stepper button:active{background:#d7e6f8}
 .stepper .n{min-width:22px;text-align:center;font-weight:800;font-size:14.5px;color:var(--brand-dark)}
 
 /* empty */
@@ -170,7 +170,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
 }
 #openCart{
   flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:#eef5f4;color:var(--brand-dark);border-radius:12px;
+  background:#e7f0fb;color:var(--brand-dark);border-radius:12px;
   padding:10px 12px;text-align:start;white-space:nowrap;
 }
 #openCart .lbl{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;color:var(--brand-dark)}
@@ -200,9 +200,9 @@ main{padding:12px;max-width:760px;margin:0 auto}
 .plist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f4f3}
 .plist li:last-child{border-bottom:0}
 .plist .nm{flex:1;min-width:0;font-size:13.5px;font-weight:700}
-.plist .stp{display:flex;align-items:center;gap:2px;background:#eef5f4;border-radius:999px;padding:2px}
+.plist .stp{display:flex;align-items:center;gap:2px;background:#e7f0fb;border-radius:999px;padding:2px}
 .plist .stp button{width:26px;height:26px;border-radius:999px;background:#fff;color:var(--brand-dark);font-size:16px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:0 1px 2px rgba(16,40,38,.14)}
-.plist .stp button:active{background:#e3eceb}
+.plist .stp button:active{background:#d7e6f8}
 .plist .stp b{min-width:18px;text-align:center;font-size:13.5px;color:var(--brand-dark)}
 .plist .ln{font-size:13px;font-weight:800;color:var(--brand-dark);white-space:nowrap}
 .note{padding:2px 12px 12px}
