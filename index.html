@@ -57,7 +57,8 @@ header > *{max-width:760px;margin-inline:auto}
 
 /* grid */
 main{padding:12px;max-width:760px;margin:0 auto}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-ms-overflow-style:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 10px;margin:0 -12px 8px;scrollbar-width:none;-ms-overflow-style:none;
+  position:sticky;top:var(--hdr,0px);z-index:15;background:var(--bg);box-shadow:0 6px 12px -8px rgba(16,40,38,.25)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:800;color:#41514f;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -179,7 +180,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
     </div>
     <div class="brandtxt">
       <h1>منظفات رحيق</h1>
-      <p>ملوي <span class="dot"></span> <a href="tel:01211308599">01211308599</a></p>
+      <p>ملوي</p>
     </div>
   </div>
   <div class="searchwrap">
@@ -585,6 +586,12 @@ main{padding:12px;max-width:760px;margin:0 auto}
         if(!seeded && !readCache()) showProblem("مش قادرين نجيب الأسعار دلوقتي. جرّب تحديث الصفحة.");
       });
   }
+
+  var hdrEl = document.querySelector("header");
+  function setHdrH(){ if(hdrEl) document.documentElement.style.setProperty("--hdr", hdrEl.offsetHeight + "px"); }
+  setHdrH();
+  window.addEventListener("resize", setHdrH);
+  window.addEventListener("load", setHdrH);
 
   renderGrid();
   renderCart();
