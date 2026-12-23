@@ -767,7 +767,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
       if(activeG){ activeG = ""; buildChips(); renderGrid(); scrollTopNow(); pushUI("guard"); return; }
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
       if(y > 24){ scrollTopNow(); pushUI("guard"); return; }
-      try{ history.back(); }catch(e){}
+      setTimeout(function(){ try{ history.back(); }catch(e){} }, 30);
     });
   })();
 
