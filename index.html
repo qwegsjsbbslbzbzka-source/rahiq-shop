@@ -224,12 +224,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
 
 <div id="iosSheet" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="iost">
-    <b id="iost">إضافة التطبيق على الآيفون</b>
-    <ol>
-      <li>دوس زرار المشاركة (المربع اللي فيه سهم لفوق) تحت في سفاري.</li>
-      <li>انزل واختار «إضافة إلى الشاشة الرئيسية».</li>
-      <li>دوس «إضافة» اللي فوق.</li>
-    </ol>
+    <b id="iost">تثبيت التطبيق</b>
+    <ol id="instSteps"></ol>
     <button id="iosClose" type="button">تمام</button>
   </div>
 </div>
@@ -672,27 +668,58 @@ main{padding:12px;max-width:760px;margin:0 auto}
     if(!btn) return;
     var lbl = document.getElementById("installlbl");
     var sheet = document.getElementById("iosSheet");
+    var stepsEl = document.getElementById("instSteps");
+    var titleEl = document.getElementById("iost");
     var deferred = null;
     function hide(){ btn.hidden = true; setHdrH(); }
+    function isIOS(){
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+             (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
     var standalone = false;
     try{ standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }catch(e){}
     if(standalone){ hide(); return; }
+
+    /* خطوات يدوية حسب الجهاز */
+    if(isIOS()){
+      if(lbl) lbl.textContent = "إضافة إلى الشاشة الرئيسية";
+      if(titleEl) titleEl.textContent = "إضافة التطبيق على الآيفون";
+      if(stepsEl) stepsEl.innerHTML =
+        "<li>دوس زرار المشاركة (المربع اللي فيه سهم لفوق) تحت في سفاري.</li>" +
+        "<li>انزل واختار «إضافة إلى الشاشة الرئيسية».</li>" +
+        "<li>دوس «إضافة» اللي فوق.</li>";
+    } else if(/Android/i.test(navigator.userAgent)){
+      if(titleEl) titleEl.textContent = "تثبيت التطبيق على أندرويد";
+      if(stepsEl) stepsEl.innerHTML =
+        "<li>دوس على النقط الثلاثة ⋮ فوق في المتصفح.</li>" +
+        "<li>اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>" +
+        "<li>دوس «تثبيت» وخلاص.</li>";
+    } else {
+      if(titleEl) titleEl.textContent = "تثبيت التطبيق";
+      if(stepsEl) stepsEl.innerHTML =
+        "<li>من كروم: دوس أيقونة التثبيت الصغيرة في شريط العنوان.</li>" +
+        "<li>أو من قائمة ⋮ اختار «تثبيت منظفات رحيق».</li>";
+    }
+
+    /* الزرار ظاهر دايمًا، ولو المتصفح جهّز نافذة التثبيت نستخدمها */
+    btn.hidden = false; setHdrH();
     window.addEventListener("beforeinstallprompt", function(e){
-      e.preventDefault(); deferred = e; btn.hidden = false; setHdrH();
+      e.preventDefault(); deferred = e;
     });
     window.addEventListener("appinstalled", function(){ deferred = null; hide(); });
     try{
       var mq = window.matchMedia("(display-mode: standalone)");
       if(mq.addEventListener) mq.addEventListener("change", function(ev){ if(ev.matches) hide(); });
     }catch(e){}
-    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if(isIOS){ if(lbl) lbl.textContent = "إضافة إلى الشاشة الرئيسية"; btn.hidden = false; setHdrH(); }
+
     btn.addEventListener("click", function(){
       if(deferred && deferred.prompt){
-        deferred.prompt();
-        if(deferred.userChoice && deferred.userChoice.then){
-          deferred.userChoice.then(function(){ deferred = null; }).catch(function(){ deferred = null; });
-        }
+        try{
+          deferred.prompt();
+          if(deferred.userChoice && deferred.userChoice.then){
+            deferred.userChoice.then(function(){ deferred = null; }).catch(function(){ deferred = null; });
+          }
+        }catch(e){ if(sheet) sheet.hidden = false; }
         return;
       }
       if(sheet) sheet.hidden = false;
