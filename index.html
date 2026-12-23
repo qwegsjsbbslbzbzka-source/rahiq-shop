@@ -101,11 +101,18 @@ header > *{max-width:760px;margin-inline:auto}
 
 /* grid */
 main{padding:12px;max-width:760px;margin:0 auto}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 10px;margin:0 -12px 8px;scrollbar-width:none;-ms-overflow-style:none;
-  position:sticky;top:var(--hdr,0px);z-index:15;background:var(--bg);box-shadow:0 6px 12px -8px rgba(16,40,38,.25)}
-.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px;margin:0 0 6px}
 .chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:#fffaf0;border:1.5px solid #f0c268;font-size:14.5px;font-weight:800;color:#8a5a00;white-space:nowrap;transition:background .12s,color .12s,border-color .12s,box-shadow .12s;box-shadow:0 1px 3px rgba(180,120,0,.10)}
 .chip.on{background:linear-gradient(180deg,#ffb020,#f08a00);border-color:#d97c00;color:#3d2400;box-shadow:0 3px 10px rgba(224,138,0,.35)}
+.chip.more{background:#fff;border-color:#9db4d6;color:var(--brand-dark)}
+#secSheet{position:fixed;inset:0;z-index:60;background:rgba(10,25,23,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#secSheet[hidden]{display:none}
+#secSheet .box{background:#fff;border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#secSheet b{font-size:17px;display:block;margin-bottom:12px}
+.seclist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.seclist button{width:100%;text-align:start;padding:12px 14px;border-radius:12px;background:#f5f9fe;border:1.5px solid var(--line);font-weight:800;font-size:15px;color:#1f2b2a}
+.seclist button.on{background:linear-gradient(180deg,#ffb020,#f08a00);border-color:#d97c00;color:#3d2400}
+#secClose{width:100%;padding:12px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;font-size:15.5px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
 .card{
@@ -246,6 +253,13 @@ main{padding:12px;max-width:760px;margin:0 auto}
 
 <main>
   <div id="chips" class="chips" aria-label="الأقسام"></div>
+  <div id="secSheet" hidden>
+    <div class="box">
+      <b>كل الأقسام</b>
+      <div id="secList" class="seclist"></div>
+      <button id="secClose" type="button">إغلاق</button>
+    </div>
+  </div>
   <div id="grid" class="grid"></div>
   <p id="empty" hidden>مفيش صنف بالاسم ده</p>
 </main>
@@ -550,18 +564,74 @@ main{padding:12px;max-width:760px;margin:0 auto}
 
   var activeG = "";
 
-  function buildChips(){
-    if(!chipsEl) return;
+  function groups(){
     var seen = {}, list = [];
     for(var i=0;i<ITEMS.length;i++){
       var g = ITEMS[i].g || "";
       if(g && !seen[g]){ seen[g] = 1; list.push(g); }
     }
+    return list;
+  }
+
+  function buildChips(){
+    if(!chipsEl) return;
+    var list = groups();
     chipsEl.innerHTML = "";
     if(list.length < 2){ chipsEl.style.display = "none"; return; }
     chipsEl.style.display = "flex";
     addChip("", "الكل");
     for(var j=0;j<list.length;j++) addChip(list[j], list[j]);
+    fitChips();
+  }
+
+  function fitChips(){
+    if(!chipsEl) return;
+    var chips = chipsEl.querySelectorAll(".chip"), i, r, k;
+    for(i = 0; i < chips.length; i++) chips[i].style.display = "";
+    var old = chipsEl.querySelector(".chip.more");
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    if(!chips.length) return;
+    var rows = [], lastTop = null;
+    for(i = 0; i < chips.length; i++){
+      var t = chips[i].offsetTop;
+      if(lastTop === null || Math.abs(t - lastTop) > 2){ rows.push([]); lastTop = t; }
+      rows[rows.length - 1].push(chips[i]);
+    }
+    if(rows.length <= 3) return;
+    var hidden = 0;
+    for(r = 3; r < rows.length; r++){
+      for(k = 0; k < rows[r].length; k++){ rows[r][k].style.display = "none"; hidden++; }
+    }
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip more";
+    b.textContent = "باقي الأقسام (" + hidden + ")";
+    b.onclick = openSecSheet;
+    chipsEl.appendChild(b);
+  }
+
+  function openSecSheet(){
+    var box = document.getElementById("secList");
+    var sheet = document.getElementById("secSheet");
+    if(!box || !sheet) return;
+    box.innerHTML = "";
+    var list = groups();
+    var mk = function(val, label){
+      var b = document.createElement("button");
+      b.type = "button";
+      if(activeG === val) b.className = "on";
+      b.textContent = label;
+      b.onclick = function(){ activeG = val; closeSecSheet(); buildChips(); renderGrid(); };
+      box.appendChild(b);
+    };
+    mk("", "الكل");
+    for(var i = 0; i < list.length; i++) mk(list[i], list[i]);
+    sheet.hidden = false;
+  }
+
+  function closeSecSheet(){
+    var sheet = document.getElementById("secSheet");
+    if(sheet) sheet.hidden = true;
   }
 
   function addChip(val, label){
@@ -644,6 +714,11 @@ main{padding:12px;max-width:760px;margin:0 auto}
     if(!items().length) return;
     if(panelEl.classList.contains("open")) closePanel(); else openPanel();
   };
+  (function(){
+    var sheet = document.getElementById("secSheet"), cl = document.getElementById("secClose");
+    if(cl) cl.onclick = closeSecSheet;
+    if(sheet) sheet.addEventListener("click", function(e){ if(e.target === sheet) closeSecSheet(); });
+  })();
   function sendOrder(e){
     if(e) e.preventDefault();
     if(waEl.getAttribute("aria-disabled") === "true") return;
