@@ -130,7 +130,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
   padding:10px 12px;text-align:start;white-space:nowrap;
 }
 #openCart .lbl{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;color:var(--brand-dark)}
-#openCart .lbl svg{width:17px;height:17px;transition:transform .2s;flex:0 0 auto;stroke-width:2.8}
+#openCart .lbl svg{width:21px;height:21px;transition:transform .2s;flex:0 0 auto;stroke-width:2.8}
 #openCart.up .lbl svg{transform:rotate(180deg)}
 #openCart .tot{font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1}
 #openCart .tot i{font-size:11.5px;font-weight:700;color:var(--muted);font-style:normal;margin-inline-start:2px}
@@ -204,7 +204,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
   </div>
   <div class="row">
     <button id="openCart" type="button" aria-expanded="false" aria-controls="panel" aria-label="السلة والإجمالي">
-      <span class="lbl"><span id="cartlbl">السلة</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></span>
+      <span class="lbl"><span id="cartlbl">افتح السلة</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></span>
       <span class="tot"><span id="tot">0</span> <i>ج.م</i></span>
     </button>
     <a id="wa" href="#" role="button" aria-disabled="true">
@@ -522,7 +522,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
       plistEl.appendChild(li);
     }
     totEl.textContent = fmt(total);
-    document.getElementById("cartlbl").textContent = count ? "السلة ("+count+")" : "السلة";
+    document.getElementById("cartlbl").textContent = count ? "افتح السلة ("+count+")" : "افتح السلة";
     if(count){ waEl.setAttribute("aria-disabled","false"); waEl.href = waLink(list, total, poa); }
     else { waEl.setAttribute("aria-disabled","true"); waEl.href = "#"; closePanel(); }
   }
