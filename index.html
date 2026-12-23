@@ -759,7 +759,10 @@ main{padding:12px;max-width:760px;margin:0 auto}
 
   function pushUI(tag){ try{ history.pushState({ rahiq: tag }, ""); }catch(e){} }
   function replaceUI(tag){ try{ history.replaceState({ rahiq: tag }, ""); }catch(e){} }
-  function scrollTopNow(){ try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){ window.scrollTo(0, 0); } }
+  function scrollTopNow(){
+    try{ window.scrollTo(0, 0); }catch(e){}
+    setTimeout(function(){ try{ if((window.pageYOffset || 0) > 0) window.scrollTo(0, 0); }catch(e){} }, 120);
+  }
   function syncHistoryTag(){ replaceUI(activeG ? "section" : "home"); }
 
   function blockSend(e){
@@ -785,6 +788,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
 
   /* زر الرجوع بالترتيب: قايمة/سلة مفتوحة ← قسم ← أول الصفحة ← خروج */
   (function(){
+    try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
     try{ history.replaceState({ rahiq: "home" }, ""); }catch(e){}
     pushUI("guard");
     window.addEventListener("popstate", function(){
