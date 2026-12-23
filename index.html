@@ -678,11 +678,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
     }
     function isInApp(){
       var ua = navigator.userAgent || "";
-      /* تطبيقات فيها متصفح داخلي: تليجرام، واتساب، فيسبوك، انستجرام، وغيرها */
       if(/Telegram|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|MicroMessenger|TikTok|musical_ly|Pinterest/i.test(ua)) return true;
-      /* WebView أندرويد */
       if(/Android/i.test(ua) && /;\s*wv\)/i.test(ua)) return true;
-      /* آيفون جوه تطبيق (مش سفاري ولا كروم) */
       if(/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua) && !/CriOS/i.test(ua)) return true;
       return false;
     }
@@ -690,12 +687,10 @@ main{padding:12px;max-width:760px;margin:0 auto}
     try{ standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }catch(e){}
     if(standalone){ hide(); return; }
 
-    /* خطوات يدوية حسب الجهاز */
-    if(isInApp()){
-      if(titleEl) titleEl.textContent = "تثبيت التطبيق";
-      if(stepsEl) stepsEl.textContent = "افتح اللينك في كروم الأول، وبعدها دوس «تثبيت التطبيق».";
-    } else if(isIOS()){
-      if(lbl) lbl.textContent = "إضافة إلى الشاشة الرئيسية";
+    var inApp = isInApp();
+
+    /* نصوص الورقة حسب الجهاز */
+    if(isIOS()){
       if(titleEl) titleEl.textContent = "إضافة التطبيق على الآيفون";
       if(stepsEl) stepsEl.textContent = "دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».";
     } else if(/Android/i.test(navigator.userAgent)){
@@ -706,8 +701,57 @@ main{padding:12px;max-width:760px;margin:0 auto}
       if(stepsEl) stepsEl.textContent = "دوس أيقونة التثبيت في شريط العنوان.";
     }
 
-    /* الزرار ظاهر دايمًا، ولو المتصفح جهّز نافذة التثبيت نستخدمها */
-    btn.hidden = false; setHdrH();
+    function showSheet(title, text){
+      if(titleEl) titleEl.textContent = title;
+      if(stepsEl) stepsEl.textContent = text;
+      if(sheet) sheet.hidden = false;
+    }
+    function copyLink(u){
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(u).then(function(){
+            showSheet("افتح في كروم", "اللينك اتنسخ — افتحه في كروم.");
+          }).catch(function(){ showSheet("افتح في كروم", "انسخ اللينك ده وافتحه في كروم: " + u); });
+          return;
+        }
+      }catch(e){}
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = u; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="-1000px";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        showSheet("افتح في كروم", "اللينك اتنسخ — افتحه في كروم.");
+      }catch(e){ showSheet("افتح في كروم", "انسخ اللينك ده وافتحه في كروم: " + u); }
+    }
+    function openInChrome(){
+      var u = location.href, ua = navigator.userAgent;
+      var deep = null;
+      if(/Android/i.test(ua)){
+        deep = "intent://" + u.replace(/^https?:\/\//,"") +
+               "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+               encodeURIComponent(u) + ";end";
+      } else if(isIOS()){
+        deep = "googlechromes://" + u.replace(/^https?:\/\//,"");
+      }
+      if(!deep){ copyLink(u); return; }
+      var went = false;
+      function onHide(){ went = true; }
+      document.addEventListener("visibilitychange", onHide, { once: true });
+      try{ location.href = deep; }catch(e){}
+      setTimeout(function(){
+        document.removeEventListener("visibilitychange", onHide);
+        if(!went && document.visibilityState === "visible") copyLink(u);
+      }, 1300);
+    }
+
+    /* الزرار ظاهر دايمًا */
+    btn.hidden = false;
+    if(inApp){
+      if(lbl) lbl.textContent = "افتح في كروم";
+    } else if(isIOS()){
+      if(lbl) lbl.textContent = "إضافة إلى الشاشة الرئيسية";
+    }
+    setHdrH();
+
     window.addEventListener("beforeinstallprompt", function(e){
       e.preventDefault(); deferred = e;
     });
@@ -718,13 +762,14 @@ main{padding:12px;max-width:760px;margin:0 auto}
     }catch(e){}
 
     btn.addEventListener("click", function(){
+      if(inApp){ openInChrome(); return; }
       if(deferred && deferred.prompt){
         try{
           deferred.prompt();
           if(deferred.userChoice && deferred.userChoice.then){
             deferred.userChoice.then(function(){ deferred = null; }).catch(function(){ deferred = null; });
           }
-        }catch(e){ if(sheet) sheet.hidden = false; }
+        }catch(e){ showSheet("تثبيت التطبيق", "دوس «تثبيت التطبيق» من قائمة المتصفح."); }
         return;
       }
       if(sheet) sheet.hidden = false;
