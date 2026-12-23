@@ -66,6 +66,17 @@ header > *{max-width:760px;margin-inline:auto}
 #install[hidden]{display:none}
 #install svg{width:15px;height:15px;flex:0 0 auto}
 #install:active{transform:scale(.97)}
+/* شريط الحالة (نسخة قديمة / تحديث) */
+#statusbar{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff7e6;border-bottom:1px solid #f0dcb0;color:#7a5200;font-size:12.5px;font-weight:700;padding:8px 12px}
+#statusbar[hidden]{display:none}
+#statusbar button{background:#7a5200;color:#fff;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;flex:0 0 auto}
+/* هيكل تحميل */
+.card.sk{pointer-events:none}
+.skbox{background:linear-gradient(100deg,#eef1f0 30%,#f8faf9 50%,#eef1f0 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+.skline{height:12px;border-radius:6px;background:#eef1f0;margin:9px 0}
+.skline.short{width:55%}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.card .add[disabled]{opacity:.5}
 /* iOS install sheet */
 #iosSheet{position:fixed;inset:0;z-index:60;background:rgba(10,25,23,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 #iosSheet[hidden]{display:none}
@@ -225,6 +236,11 @@ main{padding:12px;max-width:760px;margin:0 auto}
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على صنف…" aria-label="بحث بالاسم">
   </div>
 </header>
+
+<div id="statusbar" hidden>
+  <span id="statusmsg"></span>
+  <button id="refresh" type="button">حدّث</button>
+</div>
 
 <main>
   <div id="chips" class="chips" aria-label="الأقسام"></div>
@@ -457,6 +473,12 @@ main{padding:12px;max-width:760px;margin:0 auto}
   var cart = {};
   try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "{}") || {}; } catch(e){ cart = {}; }
 
+  var statusEl = document.getElementById("statusbar"),
+      statusMsg = document.getElementById("statusmsg"),
+      refreshEl = document.getElementById("refresh");
+  var STALE_MAX = 60 * 60 * 1000;   /* ساعة */
+  var STALE = false;
+
   var gridEl  = document.getElementById("grid"),
       chipsEl = document.getElementById("chips"),
       emptyEl = document.getElementById("empty"),
@@ -473,6 +495,12 @@ main{padding:12px;max-width:760px;margin:0 auto}
 
   /* ---------- cards ---------- */
   function ctlFor(p){
+    if(STALE){
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "add"; d.textContent = "أضف";
+      d.disabled = true; d.setAttribute("aria-label", "الأسعار قديمة، حدّث الصفحة الأول");
+      return d;
+    }
     var q = cart[p.k] || 0;
     if(!q){
       var b = document.createElement("button");
@@ -603,8 +631,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
     }
     totEl.textContent = fmt(total);
     document.getElementById("cartlbl").textContent = count ? "افتح السلة ("+count+")" : "افتح السلة";
-    if(count){ waEl.setAttribute("aria-disabled","false"); waEl.href = waLink(list, total, poa); }
-    else { waEl.setAttribute("aria-disabled","true"); waEl.href = "#"; closePanel(); }
+    if(count && !STALE){ waEl.setAttribute("aria-disabled","false"); waEl.href = waLink(list, total, poa); }
+    else { waEl.setAttribute("aria-disabled","true"); waEl.href = "#"; if(!count) closePanel(); }
   }
 
   function openPanel(){ panelEl.classList.add("open"); openEl.classList.add("up"); openEl.setAttribute("aria-expanded","true"); }
@@ -630,12 +658,33 @@ main{padding:12px;max-width:760px;margin:0 auto}
     return list;
   }
 
-  function readCache(){
+  function readCacheRaw(){
     try {
       var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if(c && c.items && c.items.length) return c.items;
+      if(c && c.items && c.items.length) return c;
     } catch(e){}
     return null;
+  }
+  function readCache(){ var c = readCacheRaw(); return c ? c.items : null; }
+
+  function showStatus(msg){ if(statusMsg) statusMsg.textContent = msg; if(statusEl) statusEl.hidden = false; }
+  function hideStatus(){ if(statusEl) statusEl.hidden = true; }
+  function fmtTime(ts){
+    try{
+      var d = new Date(ts);
+      return d.toLocaleString("ar-EG", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+    }catch(e){ return new Date(ts).toLocaleString(); }
+  }
+  function renderSkeleton(n){
+    gridEl.innerHTML = "";
+    if(chipsEl){ chipsEl.innerHTML = ""; chipsEl.style.display = "none"; }
+    if(emptyEl) emptyEl.hidden = true;
+    for(var i = 0; i < (n || 8); i++){
+      var d = document.createElement("article");
+      d.className = "card sk";
+      d.innerHTML = '<div class="thumb skbox"></div><div class="cardbody"><div class="skline"></div><div class="skline short"></div></div>';
+      gridEl.appendChild(d);
+    }
   }
 
   function showProblem(msg){
@@ -650,9 +699,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
   }
 
   function load(){
-    var seeded = SEED && SEED.length ? SEED : null;
-    if(seeded){ applyItems(seeded); }
-    if(!SHEET_CSV_URL){ return; }
+    renderSkeleton(8);
+    if(!SHEET_CSV_URL){ offline(); return; }
     fetch(SHEET_CSV_URL, { cache: "no-store" })
       .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.text(); })
       .then(function(txt){
@@ -660,12 +708,29 @@ main{padding:12px;max-width:760px;margin:0 auto}
         var list = parseSheet(txt);
         if(!list.length) throw new Error("empty");
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: list })); } catch(e){}
-        applyItems(list);
+        STALE = false; hideStatus(); applyItems(list);
       })
-      .catch(function(){
-        if(!seeded && !readCache()) showProblem("مش قادرين نجيب الأسعار دلوقتي. جرّب تحديث الصفحة.");
-      });
+      .catch(function(){ offline(); });
   }
+
+  /* الفيد وقع: نعرض آخر نسخة ناجحة، أو رسالة لو مفيش نسخة */
+  function offline(){
+    var c = readCacheRaw();
+    if(c && c.items && c.items.length){
+      var age = Date.now() - (c.ts || 0);
+      STALE = age > STALE_MAX;
+      applyItems(c.items);
+      showStatus((STALE ? "الأسعار قديمة والطلب متوقف — آخر تحديث: " : "آخر تحديث: ") + fmtTime(c.ts));
+      return;
+    }
+    STALE = false;
+    ITEMS = []; cart = {}; saveCart();
+    buildChips(); renderGrid(); renderCart();
+    hideStatus();
+    showProblem("الأسعار مش متاحة دلوقتي.");
+  }
+
+  if(refreshEl){ refreshEl.addEventListener("click", function(){ location.reload(); }); }
 
   var hdrEl = document.querySelector("header");
   function setHdrH(){ if(hdrEl) document.documentElement.style.setProperty("--hdr", hdrEl.offsetHeight + "px"); }
