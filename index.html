@@ -63,7 +63,7 @@ header > *{max-width:760px;margin-inline:auto}
 #iosSheet[hidden]{display:none}
 #iosSheet .box{background:#fff;border-radius:16px;padding:16px 16px 14px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 #iosSheet b{font-size:15px}
-#iosSheet ol{margin:10px 0 14px;padding-inline-start:20px;font-size:13.5px;line-height:1.75;color:var(--ink)}
+#iosSheet ol,#iosSheet #instSteps{margin:12px 0 14px;padding-inline-start:0;font-size:14px;line-height:1.85;color:var(--ink)}
 #iosSheet button{width:100%;padding:11px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;font-size:14px}
 .searchwrap{position:relative;margin-top:10px}
 .searchwrap svg{
@@ -225,7 +225,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
 <div id="iosSheet" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="iost">
     <b id="iost">تثبيت التطبيق</b>
-    <ol id="instSteps"></ol>
+    <div id="instSteps"></div>
     <button id="iosClose" type="button">تمام</button>
   </div>
 </div>
@@ -693,28 +693,17 @@ main{padding:12px;max-width:760px;margin:0 auto}
     /* خطوات يدوية حسب الجهاز */
     if(isInApp()){
       if(titleEl) titleEl.textContent = "تثبيت التطبيق";
-      if(stepsEl) stepsEl.innerHTML =
-        "<li>دوس على النقط التلاتة ⋮ فوق في المتصفح.</li>" +
-        "<li>اختار «فتح في المتصفح» أو «فتح في كروم».</li>" +
-        "<li>في كروم: ⋮ ← «التثبيت وإنشاء اختصار» ← «تثبيت التطبيق».</li>";
+      if(stepsEl) stepsEl.textContent = "افتح اللينك في كروم الأول، وبعدها دوس «تثبيت التطبيق».";
     } else if(isIOS()){
       if(lbl) lbl.textContent = "إضافة إلى الشاشة الرئيسية";
       if(titleEl) titleEl.textContent = "إضافة التطبيق على الآيفون";
-      if(stepsEl) stepsEl.innerHTML =
-        "<li>دوس زرار المشاركة (المربع اللي فيه سهم لفوق) تحت في سفاري.</li>" +
-        "<li>انزل واختار «إضافة إلى الشاشة الرئيسية».</li>" +
-        "<li>دوس «إضافة» اللي فوق.</li>";
+      if(stepsEl) stepsEl.textContent = "دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».";
     } else if(/Android/i.test(navigator.userAgent)){
       if(titleEl) titleEl.textContent = "تثبيت التطبيق على أندرويد";
-      if(stepsEl) stepsEl.innerHTML =
-        "<li>دوس على النقط التلاتة ⋮ فوق في المتصفح.</li>" +
-        "<li>اختار «التثبيت وإنشاء اختصار».</li>" +
-        "<li>دوس «تثبيت التطبيق» وخلاص.</li>";
+      if(stepsEl) stepsEl.textContent = "دوس «تثبيت التطبيق».";
     } else {
       if(titleEl) titleEl.textContent = "تثبيت التطبيق";
-      if(stepsEl) stepsEl.innerHTML =
-        "<li>من كروم: دوس أيقونة التثبيت الصغيرة في شريط العنوان.</li>" +
-        "<li>أو من قائمة ⋮ اختار «تثبيت منظفات رحيق».</li>";
+      if(stepsEl) stepsEl.textContent = "دوس أيقونة التثبيت في شريط العنوان.";
     }
 
     /* الزرار ظاهر دايمًا، ولو المتصفح جهّز نافذة التثبيت نستخدمها */
