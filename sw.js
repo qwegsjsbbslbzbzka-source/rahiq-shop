@@ -1,4 +1,4 @@
-var CACHE = 'rahiq-v3';
+var CACHE = 'rahiq-v4';
 var SHELL = ['./', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
