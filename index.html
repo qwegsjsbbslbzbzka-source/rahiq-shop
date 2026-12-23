@@ -211,6 +211,9 @@ main{padding:12px;max-width:760px;margin:0 auto}
   background:#f8faf9;font-size:14px;outline:none;
 }
 .note input:focus{border-color:var(--brand);background:#fff}
+.note input.bad{border-color:#d94b4b;background:#fff6f6}
+#addrmsg{margin:6px 2px 0;font-size:12px;font-weight:800;color:#c2452d}
+#addrmsg[hidden]{display:none}
 .hint{text-align:center;font-size:11.5px;color:var(--muted);padding:0 12px 8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -261,7 +264,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
   <div id="panel">
     <ul class="plist" id="plist"></ul>
     <div class="note">
-      <input id="addr" type="text" autocomplete="off" placeholder="الاسم والعنوان (اختياري)" aria-label="الاسم والعنوان">
+      <input id="addr" type="text" autocomplete="off" placeholder="الاسم والعنوان" aria-label="الاسم والعنوان" aria-required="true">
+      <p id="addrmsg" hidden>لازم تكتب الاسم والعنوان قبل إرسال الطلب</p>
     </div>
   </div>
   <div class="row">
@@ -488,7 +492,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
       plistEl = document.getElementById("plist"),
       panelEl = document.getElementById("panel"),
       openEl  = document.getElementById("openCart"),
-      addrEl  = document.getElementById("addr");
+      addrEl  = document.getElementById("addr"),
+      addrMsg = document.getElementById("addrmsg");
 
   function byKey(k){ for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].k === k) return ITEMS[i]; } return null; }
   function saveCart(){ try{ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }catch(e){} }
@@ -631,7 +636,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
     }
     totEl.textContent = fmt(total);
     document.getElementById("cartlbl").textContent = count ? "افتح السلة ("+count+")" : "افتح السلة";
-    if(count && !STALE){ waEl.setAttribute("aria-disabled","false"); waEl.href = waLink(list, total, poa); }
+    if(count && !STALE){ waEl.setAttribute("aria-disabled","false"); waEl.href = "#"; }
     else { waEl.setAttribute("aria-disabled","true"); waEl.href = "#"; if(!count) closePanel(); }
   }
 
@@ -642,8 +647,29 @@ main{padding:12px;max-width:760px;margin:0 auto}
     if(!items().length) return;
     if(panelEl.classList.contains("open")) closePanel(); else openPanel();
   };
-  addrEl.addEventListener("input", renderCart);
-  waEl.addEventListener("click", function(e){ if(waEl.getAttribute("aria-disabled") === "true") e.preventDefault(); });
+  addrEl.addEventListener("input", function(){
+    if((addrEl.value || "").trim()){ addrEl.classList.remove("bad"); if(addrMsg) addrMsg.hidden = true; }
+    renderCart();
+  });
+  waEl.addEventListener("click", function(e){
+    e.preventDefault();
+    if(waEl.getAttribute("aria-disabled") === "true") return;
+    var addr = (addrEl.value || "").trim();
+    if(!addr){
+      openPanel();
+      addrEl.classList.add("bad");
+      if(addrMsg) addrMsg.hidden = false;
+      try{ addrEl.focus({ preventScroll:true }); addrEl.scrollIntoView({ block:"center" }); }catch(err){ try{ addrEl.focus(); }catch(e2){} }
+      return;
+    }
+    var list = items(), total = 0, poa = false, i, x;
+    for(i = 0; i < list.length; i++){
+      x = list[i];
+      if(x.p.p === null) poa = true; else total += x.p.p * x.q;
+    }
+    if(!list.length) return;
+    location.href = waLink(list, total, poa);
+  });
   qEl.addEventListener("input", renderGrid);
 
   /* ---------- data ---------- */
