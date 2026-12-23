@@ -73,6 +73,8 @@ header > *{max-width:760px;margin-inline:auto}
 #iosSheet b{font-size:15px}
 #iosSheet ol,#iosSheet #instSteps{margin:12px 0 14px;padding-inline-start:0;font-size:14px;line-height:1.85;color:var(--ink)}
 #iosSheet button{width:100%;padding:11px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;font-size:14px}
+#iosSheet #copyLink{background:#eaf2f1;color:var(--brand-dark);margin-bottom:8px}
+#iosSheet #copyLink[hidden]{display:none}
 .searchwrap{position:relative;margin-top:10px}
 .searchwrap svg{
   position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:12px;
@@ -234,6 +236,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="iost">
     <b id="iost">تثبيت التطبيق</b>
     <div id="instSteps"></div>
+    <button id="copyLink" type="button" hidden>نسخ اللينك</button>
     <button id="iosClose" type="button">تمام</button>
   </div>
 </div>
@@ -678,88 +681,52 @@ main{padding:12px;max-width:760px;margin:0 auto}
     var sheet = document.getElementById("iosSheet");
     var stepsEl = document.getElementById("instSteps");
     var titleEl = document.getElementById("iost");
+    var copyBtn = document.getElementById("copyLink");
     var deferred = window.__bip || null;
-    var mode = "install";            /* install | copy | ios */
     function hide(){ btn.hidden = true; setHdrH(); }
     function setLabel(t){ if(lbl) lbl.textContent = t; setHdrH(); }
     function isIOS(){
       return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     }
-    function isInApp(){
-      var ua = navigator.userAgent || "";
-      if(/Telegram|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|MicroMessenger|TikTok|musical_ly|Pinterest/i.test(ua)) return true;
-      if(/Android/i.test(ua) && /;\s*wv\)/i.test(ua)) return true;
-      if(/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua) && !/CriOS/i.test(ua)) return true;
-      return false;
-    }
-    function showSheet(title, text){
+    function showSheet(title, text, showCopy){
       if(titleEl) titleEl.textContent = title;
       if(stepsEl) stepsEl.textContent = text;
+      if(copyBtn){ copyBtn.hidden = !showCopy; copyBtn.textContent = "نسخ اللينك"; }
       if(sheet) sheet.hidden = false;
     }
-    function copyLink(u){
-      showSheet("افتح في كروم", "اللينك اتنسخ — الصقه في شريط عنوان كروم.");
-      function fail(){ if(stepsEl) stepsEl.textContent = "انسخ اللينك ده وافتحه في كروم: " + u; }
+    function copyText(u, done){
       try{
         if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(u).catch(fail);
+          navigator.clipboard.writeText(u).then(done).catch(function(){
+            legacy(); done();
+          });
           return;
         }
       }catch(e){}
-      try{
-        var ta = document.createElement("textarea");
-        ta.value = u; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="-1000px";
-        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
-      }catch(e){ fail(); }
-    }
-    function openInChrome(u){
-      var ua = navigator.userAgent, deep = null;
-      if(/Android/i.test(ua)){
-        deep = "intent://" + u.replace(/^https?:\/\//,"") +
-               "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
-               encodeURIComponent(u) + ";end";
-      } else if(isIOS()){
-        deep = "googlechromes://" + u.replace(/^https?:\/\//,"");
+      legacy(); done();
+      function legacy(){
+        try{
+          var ta = document.createElement("textarea");
+          ta.value = u; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="-1000px";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        }catch(e){}
       }
-      if(!deep){ copyLink(u); return; }
-      var here = location.href;
-      try{
-        var a = document.createElement("a");
-        a.href = deep; a.rel = "noreferrer"; a.style.display = "none";
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      }catch(e){}
-      setTimeout(function(){
-        if(document.visibilityState === "visible" && location.href === here) copyLink(u);
-      }, 900);
     }
 
     var standalone = false;
     try{ standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }catch(e){}
     if(standalone){ hide(); return; }
 
-    var inApp = isInApp();
-
-    if(isIOS() && !inApp){
-      mode = "ios";
+    if(isIOS()){
       setLabel("إضافة إلى الشاشة الرئيسية");
-      if(titleEl) titleEl.textContent = "إضافة التطبيق على الآيفون";
-      if(stepsEl) stepsEl.textContent = "دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».";
-    } else if(inApp){
-      mode = "copy";
-      setLabel("افتح في كروم");
     } else {
       setLabel("تثبيت التطبيق");
-      /* لو الحدث مجاش خلال ثانيتين: نتحول لنسخ اللينك */
-      setTimeout(function(){
-        if(mode === "install" && !deferred){ mode = "copy"; setLabel("افتح في كروم"); }
-      }, 2000);
     }
     btn.hidden = false; setHdrH();
 
     window.addEventListener("beforeinstallprompt", function(e){
       e.preventDefault(); deferred = e; window.__bip = e;
-      mode = "install"; setLabel("تثبيت التطبيق");
       if(sheet && !sheet.hidden) sheet.hidden = true;
     });
     window.addEventListener("appinstalled", function(){ deferred = null; hide(); });
@@ -769,19 +736,29 @@ main{padding:12px;max-width:760px;margin:0 auto}
     }catch(e){}
 
     btn.addEventListener("click", function(){
-      if(mode === "ios"){ if(sheet) sheet.hidden = false; return; }
       if(deferred && deferred.prompt){
         try{
           deferred.prompt();
           if(deferred.userChoice && deferred.userChoice.then){
             deferred.userChoice.then(function(){ deferred = null; }).catch(function(){ deferred = null; });
           }
-        }catch(e){ copyLink(location.href); }
+        }catch(e){}
         return;
       }
-      if(inApp){ openInChrome(location.href); return; }
-      copyLink(location.href);
+      if(isIOS()){
+        showSheet("إضافة التطبيق على الآيفون",
+          "دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».", false);
+        return;
+      }
+      showSheet("تثبيت التطبيق",
+        "التثبيت مش جاهز من هنا. اعمل تحديث للصفحة، ولو لسه، افتح اللينك من تطبيق كروم نفسه.", true);
     });
+
+    if(copyBtn){
+      copyBtn.addEventListener("click", function(){
+        copyText(location.href, function(){ copyBtn.textContent = "اللينك اتنسخ ✓"; });
+      });
+    }
     if(sheet){
       sheet.addEventListener("click", function(e){ if(e.target === sheet) sheet.hidden = true; });
       var c = document.getElementById("iosClose");
