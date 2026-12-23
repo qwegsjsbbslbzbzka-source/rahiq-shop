@@ -676,12 +676,28 @@ main{padding:12px;max-width:760px;margin:0 auto}
       return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     }
+    function isInApp(){
+      var ua = navigator.userAgent || "";
+      /* تطبيقات فيها متصفح داخلي: تليجرام، واتساب، فيسبوك، انستجرام، وغيرها */
+      if(/Telegram|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|MicroMessenger|TikTok|musical_ly|Pinterest/i.test(ua)) return true;
+      /* WebView أندرويد */
+      if(/Android/i.test(ua) && /;\s*wv\)/i.test(ua)) return true;
+      /* آيفون جوه تطبيق (مش سفاري ولا كروم) */
+      if(/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua) && !/CriOS/i.test(ua)) return true;
+      return false;
+    }
     var standalone = false;
     try{ standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }catch(e){}
     if(standalone){ hide(); return; }
 
     /* خطوات يدوية حسب الجهاز */
-    if(isIOS()){
+    if(isInApp()){
+      if(titleEl) titleEl.textContent = "تثبيت التطبيق";
+      if(stepsEl) stepsEl.innerHTML =
+        "<li>دوس على النقط التلاتة ⋮ فوق في المتصفح.</li>" +
+        "<li>اختار «فتح في المتصفح» أو «فتح في كروم».</li>" +
+        "<li>في كروم: ⋮ ← «التثبيت وإنشاء اختصار» ← «تثبيت التطبيق».</li>";
+    } else if(isIOS()){
       if(lbl) lbl.textContent = "إضافة إلى الشاشة الرئيسية";
       if(titleEl) titleEl.textContent = "إضافة التطبيق على الآيفون";
       if(stepsEl) stepsEl.innerHTML =
