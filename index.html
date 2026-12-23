@@ -235,6 +235,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
   display:block;width:100%;padding:14px 12px;border:0;border-radius:12px;
   background:var(--brand);color:#fff;font-family:inherit;font-size:17.5px;font-weight:800;
   cursor:pointer;box-shadow:0 4px 12px rgba(13,110,104,.25);
+  text-align:center;text-decoration:none;
 }
 .bigsend:active{transform:translateY(1px)}
 .bigsend[aria-disabled="true"]{opacity:.45;box-shadow:none}
@@ -295,7 +296,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
   <div id="panel">
     <ul class="plist" id="plist"></ul>
     <div class="note">
-      <button id="wa2" class="bigsend" type="button">اضغط هنا لإرسال الطلب</button>
+      <a id="wa2" class="bigsend" href="#" role="button" aria-disabled="true" rel="noopener">اضغط هنا لإرسال الطلب</a>
     </div>
   </div>
   <div class="row">
@@ -747,8 +748,9 @@ main{padding:12px;max-width:760px;margin:0 auto}
     totEl.textContent = fmt(total);
     document.getElementById("cartlbl").textContent = count ? "افتح السلة ("+count+")" : "افتح السلة";
     var dis = (count && !STALE) ? "false" : "true";
-    waEl.setAttribute("aria-disabled", dis); waEl.href = "#";
-    if(wa2El) wa2El.setAttribute("aria-disabled", dis);
+    var link = (count && !STALE) ? waLink(list, total, poa) : "#";
+    waEl.setAttribute("aria-disabled", dis); waEl.href = link;
+    if(wa2El){ wa2El.setAttribute("aria-disabled", dis); wa2El.href = link; }
     if(!count) closePanel();
   }
 
@@ -759,6 +761,15 @@ main{padding:12px;max-width:760px;margin:0 auto}
   function replaceUI(tag){ try{ history.replaceState({ rahiq: tag }, ""); }catch(e){} }
   function scrollTopNow(){ try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){ window.scrollTo(0, 0); } }
   function syncHistoryTag(){ replaceUI(activeG ? "section" : "home"); }
+
+  function blockSend(e){
+    if(this.getAttribute("aria-disabled") !== "true") return;   /* لينك حقيقي: نسيب المتصفح يفتحه */
+    e.preventDefault();
+    if(!items().length) return;
+    if(STALE){ showStatus("الأسعار لسه بتتحدّث، استنى لحظة وصفحة الأسعار هتظبط لوحدها"); }
+  }
+  waEl.addEventListener("click", blockSend);
+  if(wa2El) wa2El.addEventListener("click", blockSend);
 
   openEl.onclick = function(){
     if(!items().length) return;
