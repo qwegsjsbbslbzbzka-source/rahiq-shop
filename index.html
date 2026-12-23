@@ -612,15 +612,20 @@ main{padding:12px;max-width:760px;margin:0 auto}
     chipsEl.appendChild(more);
 
     var hidden = 0;
-    for(i = all.length - 1; i >= 1; i--){
-      if(rowCount() <= 3) break;
-      var c = all[i];
-      if(c.style.display === "none") continue;
-      if(activeG && c.textContent === activeG) continue;
-      c.style.display = "none";
-      hidden++;
+    function hideToFit(){
+      for(var k = all.length - 1; k >= 1; k--){
+        if(rowCount() <= 3) return;
+        var c = all[k];
+        if(c.style.display === "none") continue;
+        if(activeG && c.textContent === activeG) continue;
+        c.style.display = "none";
+        hidden++;
+      }
     }
+    more.textContent = "باقي الأقسام";
+    hideToFit();
     more.textContent = "باقي الأقسام" + (hidden ? " (" + hidden + ")" : "");
+    hideToFit();
   }
 
   function openSecSheet(){
