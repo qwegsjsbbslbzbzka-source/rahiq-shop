@@ -1,0 +1,20 @@
+{
+  "id": "/rahiq-shop/",
+  "name": "منظفات رحيق — ملوي",
+  "short_name": "رحيق",
+  "description": "منظفات ومنتجات تنظيف في ملوي. اختار الأصناف وابعت طلبك على واتساب.",
+  "lang": "ar-EG",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0d7a6f",
+  "theme_color": "#0d7a6f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
