@@ -707,11 +707,12 @@ main{padding:12px;max-width:760px;margin:0 auto}
       if(sheet) sheet.hidden = false;
     }
     function copyLink(u){
+      /* الورقة بتفتح على طول، والنسخ بيتم بعدها */
+      showSheet("افتح في كروم", "اللينك اتنسخ — افتحه في كروم.");
+      function fail(){ if(stepsEl) stepsEl.textContent = "انسخ اللينك ده وافتحه في كروم: " + u; }
       try{
         if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(u).then(function(){
-            showSheet("افتح في كروم", "اللينك اتنسخ — افتحه في كروم.");
-          }).catch(function(){ showSheet("افتح في كروم", "انسخ اللينك ده وافتحه في كروم: " + u); });
+          navigator.clipboard.writeText(u).catch(fail);
           return;
         }
       }catch(e){}
@@ -719,8 +720,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
         var ta = document.createElement("textarea");
         ta.value = u; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="-1000px";
         document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
-        showSheet("افتح في كروم", "اللينك اتنسخ — افتحه في كروم.");
-      }catch(e){ showSheet("افتح في كروم", "انسخ اللينك ده وافتحه في كروم: " + u); }
+      }catch(e){ fail(); }
     }
     function openInChrome(){
       var u = location.href, ua = navigator.userAgent;
@@ -736,11 +736,15 @@ main{padding:12px;max-width:760px;margin:0 auto}
       var went = false;
       function onHide(){ went = true; }
       document.addEventListener("visibilitychange", onHide, { once: true });
-      try{ location.href = deep; }catch(e){}
+      try{
+        var a = document.createElement("a");
+        a.href = deep; a.rel = "noreferrer"; a.style.display = "none";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }catch(e){}
       setTimeout(function(){
         document.removeEventListener("visibilitychange", onHide);
         if(!went && document.visibilityState === "visible") copyLink(u);
-      }, 1300);
+      }, 900);
     }
 
     /* الزرار ظاهر دايمًا */
