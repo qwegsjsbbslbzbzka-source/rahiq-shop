@@ -603,7 +603,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
     var lines = ["طلب من منظفات رحيق",""], i, x;
     for(i=0;i<list.length;i++){
       x = list[i];
-      lines.push("• " + x.p.n + " × " + x.q + (x.p.p === null ? " (السعر على الطلب)" : " = " + fmt(x.p.p * x.q) + " " + CURRENCY));
+      lines.push((i + 1) + ". " + x.p.n + " × " + x.q + (x.p.p === null ? " (السعر على الطلب)" : " = " + fmt(x.p.p * x.q) + " " + CURRENCY));
     }
     lines.push("", "الإجمالي: " + fmt(total) + " " + CURRENCY);
     if(anyPoa) lines.push("(فيه أصناف سعرها على الطلب، مش داخلة في الإجمالي)");
