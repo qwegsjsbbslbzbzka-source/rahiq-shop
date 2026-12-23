@@ -737,6 +737,22 @@ main{padding:12px;max-width:760px;margin:0 auto}
     if(cl) cl.onclick = closeSecSheet;
     if(sheet) sheet.addEventListener("click", function(e){ if(e.target === sheet) closeSecSheet(); });
   })();
+
+  /* زر الرجوع: يقفل أي حاجة مفتوحة، يطلع لأول الصفحة، وبعد كده يخرج طبيعي */
+  (function(){
+    function arm(){ try{ history.pushState({ rahiqBack: 1 }, ""); }catch(e){} }
+    arm();
+    window.addEventListener("popstate", function(){
+      var sec = document.getElementById("secSheet");
+      var ios = document.getElementById("iosSheet");
+      if(sec && !sec.hidden){ closeSecSheet(); arm(); return; }
+      if(ios && !ios.hidden){ ios.hidden = true; arm(); return; }
+      if(panelEl.classList.contains("open")){ closePanel(); arm(); return; }
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if(y > 24){ try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){ window.scrollTo(0, 0); } arm(); return; }
+      try{ history.back(); }catch(e){}
+    });
+  })();
   function sendOrder(e){
     if(e) e.preventDefault();
     if(waEl.getAttribute("aria-disabled") === "true") return;
