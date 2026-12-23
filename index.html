@@ -24,7 +24,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
 <style>
 :root{
   --brand:#0d7a6f;--brand-dark:#0a5f56;--accent:#f59e0b;
-  --ink:#14201f;--muted:#6b7a78;--line:#cfe0f6;--bg:#dfeafb;
+  --ink:#14201f;--muted:#6b7a78;--line:#b3cbec;--bg:#c8dbf6;
   --bar:76px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -104,8 +104,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 10px;margin:0 -12px 8px;scrollbar-width:none;-ms-overflow-style:none;
   position:sticky;top:var(--hdr,0px);z-index:15;background:var(--bg);box-shadow:0 6px 12px -8px rgba(16,40,38,.25)}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:800;color:#41514f;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
-.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:#fffaf0;border:1.5px solid #f0c268;font-size:13px;font-weight:800;color:#8a5a00;white-space:nowrap;transition:background .12s,color .12s,border-color .12s,box-shadow .12s;box-shadow:0 1px 3px rgba(180,120,0,.10)}
+.chip.on{background:linear-gradient(180deg,#ffb020,#f08a00);border-color:#d97c00;color:#3d2400;box-shadow:0 3px 10px rgba(224,138,0,.35)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
 .card{
