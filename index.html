@@ -155,6 +155,10 @@ main{padding:12px;max-width:760px;margin:0 auto}
 .plist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f4f3}
 .plist li:last-child{border-bottom:0}
 .plist .nm{flex:1;min-width:0;font-size:13.5px;font-weight:700}
+.plist .stp{display:flex;align-items:center;gap:2px;background:#eef5f4;border-radius:999px;padding:2px}
+.plist .stp button{width:26px;height:26px;border-radius:999px;background:#fff;color:var(--brand-dark);font-size:16px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:0 1px 2px rgba(16,40,38,.14)}
+.plist .stp button:active{background:#e3eceb}
+.plist .stp b{min-width:18px;text-align:center;font-size:13.5px;color:var(--brand-dark)}
 .plist .ln{font-size:13px;font-weight:800;color:var(--brand-dark);white-space:nowrap}
 .note{padding:2px 12px 12px}
 .note input{
@@ -162,10 +166,6 @@ main{padding:12px;max-width:760px;margin:0 auto}
   background:#f8faf9;font-size:14px;outline:none;
 }
 .note input:focus{border-color:var(--brand);background:#fff}
-.clearbtn{
-  display:block;width:calc(100% - 24px);margin:0 12px 12px;padding:9px;
-  border-radius:10px;background:#fdeceb;color:#b42318;font-weight:800;font-size:13px;
-}
 .hint{text-align:center;font-size:11.5px;color:var(--muted);padding:0 12px 8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -200,7 +200,6 @@ main{padding:12px;max-width:760px;margin:0 auto}
     <div class="note">
       <input id="addr" type="text" autocomplete="off" placeholder="الاسم والعنوان (اختياري)" aria-label="الاسم والعنوان">
     </div>
-    <button class="clearbtn" id="clear" type="button">فضّي السلة</button>
   </div>
   <div class="row">
     <button id="openCart" type="button" aria-expanded="false" aria-controls="panel" aria-label="السلة والإجمالي">
@@ -511,8 +510,14 @@ main{padding:12px;max-width:760px;margin:0 auto}
       if(x.p.p === null){ poa = true; }
       else { total += x.p.p * x.q; }
       var li = document.createElement("li");
-      li.innerHTML = '<span class="nm">'+x.p.n+' <span style="color:#6b7a78;font-weight:600">× '+x.q+'</span></span>'+
+      li.innerHTML = '<span class="nm">'+x.p.n+'</span>'+
+                     '<span class="stp"><button type="button" aria-label="قلل">−</button><b>'+x.q+'</b><button type="button" aria-label="زود">+</button></span>'+
                      '<span class="ln">'+(x.p.p === null ? "—" : fmt(x.p.p*x.q)+' '+CURRENCY)+'</span>';
+      (function(key, qty){
+        var bs = li.querySelectorAll("button");
+        bs[0].onclick = function(){ setQty(key, qty - 1); };
+        bs[1].onclick = function(){ setQty(key, qty + 1); };
+      })(x.p.k, x.q);
       plistEl.appendChild(li);
     }
     totEl.textContent = fmt(total);
@@ -527,9 +532,6 @@ main{padding:12px;max-width:760px;margin:0 auto}
   openEl.onclick = function(){
     if(!items().length) return;
     if(panelEl.classList.contains("open")) closePanel(); else openPanel();
-  };
-  document.getElementById("clear").onclick = function(){
-    cart = {}; saveCart(); renderGrid(); renderCart(); closePanel();
   };
   addrEl.addEventListener("input", renderCart);
   waEl.addEventListener("click", function(e){ if(waEl.getAttribute("aria-disabled") === "true") e.preventDefault(); });
