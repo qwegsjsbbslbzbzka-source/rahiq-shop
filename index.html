@@ -754,6 +754,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     box.innerHTML = "";
     box.appendChild(sideItem("", "الكل", "\uD83C\uDFE0"));
     for(var j=0;j<list.length;j++) box.appendChild(sideItem(list[j], list[j], SIDE_ICON[list[j]] || "\u2022"));
+    setSideH();
     sideAutoScroll();
   }
 
@@ -889,6 +890,24 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     sideAutoScroll();
   }
 
+  /* ارتفاع العمود على قد الشاشة الحقيقية: ينتهي فوق شريط السلة */
+  function setSideH(){
+    var side = document.querySelector(".side");
+    if(!side) return;
+    var hdr = document.querySelector("header");
+    var top = hdr ? hdr.getBoundingClientRect().height : 0;
+    var bar = document.getElementById("cartbar");
+    var vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+    var barTop = (bar && bar.offsetHeight) ? bar.getBoundingClientRect().top : vh;
+    if(barTop > vh) barTop = vh;
+    var h = Math.round(barTop - top - 12);
+    if(h < 180) h = 180;
+    side.style.maxHeight = h + "px";
+  }
+  window.addEventListener("resize", setSideH);
+  window.addEventListener("orientationchange", setSideH);
+  if(window.visualViewport){ try{ window.visualViewport.addEventListener("resize", setSideH); }catch(e){} }
+
   /* خلي القسم النشط دايمًا ظاهر في عمود الأقسام: نحرّك العمود نفسه مش الصفحة */
   function sideAutoScroll(){
     var list = document.getElementById("sideList");
@@ -938,6 +957,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
   }
 
   function renderCart(){
+    setTimeout(setSideH, 0);
     var list = items(), total = 0, count = 0, poa = false, i, x;
     plistEl.innerHTML = "";
     for(i=0;i<list.length;i++){
@@ -986,7 +1006,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
   var pdpSavedY = 0;
   function openPDP(p){
     if(!p) return;
-    pdpItem = p; pdpQty = 1;
+    pdpItem = p; pdpQty = Math.max(1, cart[p.k] || 0);
     pdpSavedY = window.pageYOffset || document.documentElement.scrollTop || 0;
     pdpRender();
     pdpEl.hidden = false;
@@ -1029,11 +1049,21 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
   }
   window.addEventListener("hashchange", function(){ openFromHash(); });
   document.getElementById("pdpBack").onclick = function(){ try{ history.back(); }catch(e){ closePDP(); } };
-  document.getElementById("pdpPlus").onclick = function(){ pdpQty = Math.min(99, pdpQty + 1); document.getElementById("pdpQty").textContent = pdpQty; };
-  document.getElementById("pdpMinus").onclick = function(){ pdpQty = Math.max(1, pdpQty - 1); document.getElementById("pdpQty").textContent = pdpQty; };
+  document.getElementById("pdpPlus").onclick = function(){
+    if(!pdpItem) return;
+    pdpQty = Math.min(99, pdpQty + 1);
+    document.getElementById("pdpQty").textContent = pdpQty;
+    setQty(pdpItem.k, pdpQty);
+  };
+  document.getElementById("pdpMinus").onclick = function(){
+    if(!pdpItem) return;
+    pdpQty = Math.max(1, pdpQty - 1);
+    document.getElementById("pdpQty").textContent = pdpQty;
+    setQty(pdpItem.k, pdpQty);
+  };
   document.getElementById("pdpAdd").onclick = function(){
     if(!pdpItem) return;
-    setQty(pdpItem.k, (cart[pdpItem.k] || 0) + pdpQty);
+    setQty(pdpItem.k, pdpQty);
     try{ history.back(); }catch(e){ closePDP(); }
   };
 
@@ -1086,6 +1116,8 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
   })();
 
   qEl.addEventListener("input", renderGrid);
+  setSideH();
+  window.addEventListener("load", setSideH);
 
   /* تتبّع القسم الحالي وانت بتنزل */
   (function(){
