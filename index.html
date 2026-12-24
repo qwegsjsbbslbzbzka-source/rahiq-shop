@@ -267,6 +267,8 @@ main{padding:12px;max-width:760px;margin:0 auto}
 .pdpadd{width:100%;padding:15px;border-radius:14px;background:linear-gradient(180deg,#3aa7f4,#1e88e5);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(30,136,229,.3)}
 .pdpadd:active{transform:scale(.99)}
 .card{cursor:pointer}
+.secblock{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+@media(min-width:560px){.secblock{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 .sechead{grid-column:1/-1;position:sticky;top:var(--hdr,104px);z-index:5;display:flex;align-items:center;gap:8px;background:#eaf4f2;border:1px solid #d8e8e5;border-radius:12px;padding:9px 12px;font-weight:800;font-size:14.5px;color:var(--brand-dark);box-shadow:0 2px 8px rgba(16,40,38,.06);margin-top:2px}
 .sechead .si2{font-size:17px;line-height:1}
 .sechead .cnt{margin-inline-start:auto;font-size:12px;font-weight:800;color:#5b7a75;background:#fff;border-radius:999px;padding:2px 9px}
@@ -842,13 +844,16 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
       g = list[si];
       var arr = bySec[g] || [];
       if(!arr.length) continue;
+      var block = document.createElement("div");
+      block.className = "secblock";
+      block.id = "sec-" + si;
+      block.setAttribute("data-g", g);
       var head = document.createElement("div");
       head.className = "sechead";
-      head.id = "sec-" + si;
-      head.setAttribute("data-g", g);
       head.innerHTML = '<span class="si2" aria-hidden="true">' + (SIDE_ICON[g] || "\u2022") + '</span><span class="t">' + g + '</span><span class="cnt">' + arr.length + '</span>';
-      gridEl.appendChild(head);
-      for(i=0;i<arr.length;i++){ gridEl.appendChild(card(arr[i])); shown++; }
+      block.appendChild(head);
+      for(i=0;i<arr.length;i++){ block.appendChild(card(arr[i])); shown++; }
+      gridEl.appendChild(block);
     }
     var rest = bySec[""] || [];
     for(i=0;i<rest.length;i++){ gridEl.appendChild(card(rest[i])); shown++; }
@@ -866,11 +871,11 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
   function scrollToSection(val){
     if(!val){ try{ window.scrollTo(0,0); }catch(e){} return; }
     var list = groups(), idx = list.indexOf(val);
-    var head = idx > -1 ? document.getElementById("sec-" + idx) : null;
-    if(!head) return;
+    var block = idx > -1 ? document.getElementById("sec-" + idx) : null;
+    if(!block) return;
     var hdr = document.querySelector("header");
     var off = (hdr ? hdr.offsetHeight : 0) + 6;
-    var y = head.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
+    var y = block.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
     try{ window.scrollTo(0, Math.max(0, y)); }catch(e){}
   }
 
@@ -1029,10 +1034,12 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
       if(qEl.value) return;
       var hdr = document.querySelector("header");
       var off = (hdr ? hdr.offsetHeight : 0) + 10;
-      var heads = gridEl.querySelectorAll(".sechead");
+      var blocks = gridEl.querySelectorAll(".secblock");
       var cur = "";
-      for(var i=0;i<heads.length;i++){
-        if(heads[i].getBoundingClientRect().top - off <= 4) cur = heads[i].getAttribute("data-g") || "";
+      for(var i=0;i<blocks.length;i++){
+        var hd = blocks[i].querySelector(".sechead");
+        var t = hd ? hd.getBoundingClientRect().top : blocks[i].getBoundingClientRect().top;
+        if(t - off <= 6) cur = blocks[i].getAttribute("data-g") || "";
         else break;
       }
       if(cur !== activeG){ activeG = cur; highlightSide(); }
