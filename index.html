@@ -270,7 +270,11 @@ main{padding:12px;max-width:760px;margin:0 auto}
 .secblock{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
 @media(min-width:560px){.secblock{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 .sechead{grid-column:1/-1;position:sticky;top:var(--hdr,104px);z-index:5;display:flex;align-items:center;gap:8px;background:#eaf4f2;border:1px solid #d8e8e5;border-radius:12px;padding:9px 12px;font-weight:800;font-size:14.5px;color:var(--brand-dark);box-shadow:0 2px 8px rgba(16,40,38,.06);margin-top:2px}
-.sechead .si2{font-size:17px;line-height:1}
+.sechead .si2{
+  display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;
+  border-radius:9px;font-size:15px;line-height:1;background:linear-gradient(150deg,#14413b,#0a5f56);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
 .sechead .cnt{margin-inline-start:auto;font-size:12px;font-weight:800;color:#5b7a75;background:#fff;border-radius:999px;padding:2px 9px}
 /* ===== شريط الأقسام الرأسي (يمين، ثابت) ===== */
 .chips{display:none!important}
@@ -288,10 +292,15 @@ main{padding:12px;max-width:760px;margin:0 auto}
   background:#f2f8f6;border:1px solid #e3eeeb;font-weight:800;font-size:12.5px;
   color:#1f2b2a;text-align:start;line-height:1.2;
 }
-.sideitem .si{flex:0 0 auto;font-size:16px;line-height:1}
+.sideitem .si{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:27px;height:27px;border-radius:9px;font-size:15px;line-height:1;
+  background:linear-gradient(150deg,#14413b,#0a5f56);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
 .sideitem .sl{flex:1 1 auto;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .sideitem.on{background:linear-gradient(180deg,#14b3a2,#0d7a6f);border-color:#0a5f56;color:#fff;box-shadow:0 3px 12px rgba(13,122,111,.35)}
-.sideitem.on .si{filter:none}
+.sideitem.on .si{filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 2px rgba(255,255,255,.6)}
 .sidetoggle{
   width:100%;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px;
   margin-bottom:6px;border-radius:10px;background:#eaf4f2;color:var(--brand-dark);
@@ -301,7 +310,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
 body.side-icons .side{width:56px}
 body.side-icons .sideitem .sl{display:none}
 body.side-icons .sideitem{justify-content:center;padding:8px 4px}
-body.side-icons .sideitem .si{font-size:19px}
+body.side-icons .sideitem .si{font-size:16px;width:30px;height:30px}
 body.side-icons .sidetoggle span{display:none}
 body.side-icons .sidetoggle svg{transform:rotate(180deg)}
 #grid{flex:1 1 auto;min-width:0}
@@ -309,7 +318,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
 @media(max-width:430px){
   .side{width:92px;padding:5px}
   .sideitem{font-size:11px;padding:6px 4px;gap:4px;line-height:1.15}
-  .sideitem .si{font-size:17px}
+  .sideitem .si{font-size:14px;width:25px;height:25px}
   .cardbody{padding:8px;gap:4px}
   .price{font-size:15px}
   .price span{font-size:10.5px}
@@ -745,8 +754,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     box.innerHTML = "";
     box.appendChild(sideItem("", "الكل", "\uD83C\uDFE0"));
     for(var j=0;j<list.length;j++) box.appendChild(sideItem(list[j], list[j], SIDE_ICON[list[j]] || "\u2022"));
-    var act = box.querySelector(".sideitem.on");
-    if(act && act.scrollIntoView) act.scrollIntoView({block:"nearest"});
+    sideAutoScroll();
   }
 
   function fitChips(){
@@ -878,6 +886,21 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
       var g = items[i].getAttribute("data-g") || "";
       if(g === activeG) items[i].classList.add("on"); else items[i].classList.remove("on");
     }
+    sideAutoScroll();
+  }
+
+  /* خلي القسم النشط دايمًا ظاهر في عمود الأقسام: نحرّك العمود نفسه مش الصفحة */
+  function sideAutoScroll(){
+    var list = document.getElementById("sideList");
+    if(!list) return;
+    var box = list.closest(".side") || list.parentNode;
+    var act = list.querySelector(".sideitem.on");
+    if(!box || !act) return;
+    var ar = act.getBoundingClientRect(), br = box.getBoundingClientRect();
+    var pad = 8, d = 0;
+    if(ar.top < br.top + pad) d = ar.top - (br.top + pad);
+    else if(ar.bottom > br.bottom - pad) d = ar.bottom - (br.bottom - pad);
+    if(d) box.scrollTop = Math.max(0, box.scrollTop + d);
   }
 
   function scrollToSection(val){
