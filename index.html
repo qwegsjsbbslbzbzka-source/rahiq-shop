@@ -469,16 +469,17 @@ main{padding:12px;max-width:760px;margin:0 auto}
       });
     }
 
-    /* القسم والصورة: من الشيت لو موجودين، وإلا من الكتالوج المثبّت، وإلا تقدير بالاسم */
+    /* القسم من الشيت هو المصدر: لو عمود القسم موجود نلتزم بيه حرفيًا (والخانة الفاضية تفضل فاضية)، وإلا نرجع للكتالوج المثبّت/التقدير بالاسم */
+    var hasGroupCol = groupCol > -1;
     var byName = {};
     for(i = 0; i < (SEED || []).length; i++){ byName[norm(SEED[i].n)] = SEED[i]; }
     for(i = 0; i < out.length; i++){
       var it = out[i], sd = byName[norm(it.n)];
-      if(sd){
-        if(!it.img && sd.img) it.img = sd.img;
-        if(!it.g && sd.g) it.g = sd.g;
+      if(sd && !it.img && sd.img) it.img = sd.img;
+      if(!hasGroupCol){
+        if(sd && !it.g && sd.g) it.g = sd.g;
+        if(!it.g) it.g = guessGroup(it.n);
       }
-      if(!it.g) it.g = guessGroup(it.n);
     }
     return out;
   }
@@ -1004,3 +1005,4 @@ main{padding:12px;max-width:760px;margin:0 auto}
 </script>
 </body>
 </html>
+
