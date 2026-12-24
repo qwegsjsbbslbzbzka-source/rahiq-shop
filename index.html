@@ -283,8 +283,8 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
 @media(min-width:560px){.side{width:152px}.sideitem{font-size:13.5px;padding:8px 8px}}
 @media(max-width:430px){
   .side{width:92px;padding:5px}
-  .sideitem{font-size:11.5px;padding:6px 5px;gap:5px}
-  .sideitem .si{font-size:15px}
+  .sideitem{font-size:11px;padding:6px 4px;gap:4px;line-height:1.15}
+  .sideitem .si{font-size:17px}
   .cardbody{padding:8px;gap:4px}
   .price{font-size:15px}
   .price span{font-size:10.5px}
@@ -699,6 +699,8 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     box.innerHTML = "";
     box.appendChild(sideItem("", "الكل", "\uD83C\uDFE0"));
     for(var j=0;j<list.length;j++) box.appendChild(sideItem(list[j], list[j], SIDE_ICON[list[j]] || "\u2022"));
+    var act = box.querySelector(".sideitem.on");
+    if(act && act.scrollIntoView) act.scrollIntoView({block:"nearest"});
   }
 
   function fitChips(){
