@@ -661,6 +661,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     var el = document.createElement("article");
     el.className = "card";
     el.dataset.name = norm(p.n);
+    el.dataset.k = p.k;
     var thumb = p.img
       ? '<img src="'+p.img+'" alt="'+p.n+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
       : '<span class="ic"><svg viewBox="0 0 24 24" fill="none" style="color:#fff">'+(ICONS[p.ic]||ICONS.bottle)+'</svg></span><span class="nm">'+p.n+'</span>';
@@ -963,6 +964,11 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     pdpEl.hidden = true;
     pdpItem = null;
     document.body.style.overflow = "";
+    try{
+      if((location.hash || "").indexOf("#item/") === 0){
+        history.replaceState({ rahiq: activeG ? "section" : "home" }, "", location.pathname + location.search);
+      }
+    }catch(e){}
     var y = pdpSavedY;
     try{ window.scrollTo(0, y); }catch(e){}
     setTimeout(function(){ try{ if(Math.abs((window.pageYOffset || 0) - y) > 2) window.scrollTo(0, y); }catch(e){} }, 60);
@@ -972,7 +978,16 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
       var mm = (location.hash || "").match(/^#item\/(.+)$/);
       if(!mm) return;
       var it = byKey(decodeURIComponent(mm[1]));
-      if(it && (!pdpEl || pdpEl.hidden || !pdpItem || pdpItem.k !== it.k)) openPDP(it);
+      if(it && (!pdpEl || pdpEl.hidden || !pdpItem || pdpItem.k !== it.k)){
+        openPDP(it);
+        try{
+          var c = document.querySelector('#grid .card[data-k="' + (window.CSS && CSS.escape ? CSS.escape(it.k) : it.k) + '"]');
+          if(c){
+            var r = c.getBoundingClientRect();
+            pdpSavedY = Math.max(0, Math.round(r.top + (window.pageYOffset || 0) - 90));
+          }
+        }catch(e){}
+      }
     }catch(e){}
   }
   window.addEventListener("hashchange", function(){ openFromHash(); });
