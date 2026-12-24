@@ -915,6 +915,12 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     var box = list.closest(".side") || list.parentNode;
     var act = list.querySelector(".sideitem.on");
     if(!box || !act) return;
+    var its = list.querySelectorAll(".sideitem");
+    var atBottom = (window.pageYOffset + window.innerHeight) >= ((document.documentElement.scrollHeight || 0) - 6);
+    if(atBottom || (its.length && act === its[its.length - 1])){
+      box.scrollTop = box.scrollHeight;   /* آخر الصفحة: العمود يوصل لآخره والعنصر الأخير يبان كامل */
+      return;
+    }
     var ar = act.getBoundingClientRect(), br = box.getBoundingClientRect();
     var pad = 8, d = 0;
     if(ar.top < br.top + pad) d = ar.top - (br.top + pad);
