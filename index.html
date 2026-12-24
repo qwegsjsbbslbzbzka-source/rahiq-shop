@@ -563,6 +563,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
       var pal = colorFor(kind) || PALETTE[out.length % PALETTE.length];
       out.push({
         k: (idCol > -1 && (r[idCol]||"").trim()) ? (r[idCol]||"").trim() : name + "#" + i,
+        rid: i,
         n: name,
         p: toNum(r[priceCol]),
         img: imgCol > -1 ? imgUrl(r[imgCol]) : "",
@@ -630,6 +631,15 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
       wa2El   = document.getElementById("wa2");
 
   function byKey(k){ for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].k === k) return ITEMS[i]; } return null; }
+  function byRid(r){ for(var i=0;i<ITEMS.length;i++){ if(String(ITEMS[i].rid) === String(r)) return ITEMS[i]; } return null; }
+  function resolveItemRef(raw){
+    var s = String(raw || "");
+    if(/^\d+$/.test(s)){ var a = byRid(s); if(a) return a; }
+    var b = byKey(s); if(b) return b;
+    var m = s.match(/#(\d+)$/);            /* اللينك القديم: الاسم#الصف */
+    if(m){ var c = byRid(m[1]); if(c) return c; }
+    return null;
+  }
   function saveCart(){ try{ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }catch(e){} }
 
   /* ---------- cards ---------- */
@@ -662,6 +672,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     el.className = "card";
     el.dataset.name = norm(p.n);
     el.dataset.k = p.k;
+    el.dataset.rid = p.rid;
     var thumb = p.img
       ? '<img src="'+p.img+'" alt="'+p.n+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
       : '<span class="ic"><svg viewBox="0 0 24 24" fill="none" style="color:#fff">'+(ICONS[p.ic]||ICONS.bottle)+'</svg></span><span class="nm">'+p.n+'</span>';
@@ -958,7 +969,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     pdpEl.hidden = false;
     pdpEl.scrollTop = 0;
     document.body.style.overflow = "hidden";
-    try{ history.pushState({ rahiq: "item" }, "", "#item/" + encodeURIComponent(p.k)); }catch(e){}
+    try{ history.pushState({ rahiq: "item" }, "", "#item/" + encodeURIComponent(String(p.rid !== undefined ? p.rid : p.k))); }catch(e){}
   }
   function closePDP(){
     pdpEl.hidden = true;
@@ -977,11 +988,14 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     try{
       var mm = (location.hash || "").match(/^#item\/(.+)$/);
       if(!mm) return;
-      var it = byKey(decodeURIComponent(mm[1]));
+      var it = resolveItemRef(decodeURIComponent(mm[1]));
       if(it && (!pdpEl || pdpEl.hidden || !pdpItem || pdpItem.k !== it.k)){
         openPDP(it);
         try{
-          var c = document.querySelector('#grid .card[data-k="' + (window.CSS && CSS.escape ? CSS.escape(it.k) : it.k) + '"]');
+          var c = it.rid !== undefined
+            ? document.querySelector('#grid .card[data-rid="' + String(it.rid) + '"]')
+            : document.querySelector('#grid .card[data-k="' + (window.CSS && CSS.escape ? CSS.escape(it.k) : it.k) + '"]');
+          if(!c){ c = document.querySelector('#grid .card[data-k="' + (window.CSS && CSS.escape ? CSS.escape(it.k) : it.k) + '"]'); }
           if(c){
             var r = c.getBoundingClientRect();
             pdpSavedY = Math.max(0, Math.round(r.top + (window.pageYOffset || 0) - 90));
@@ -1080,6 +1094,10 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
     for(var i=0;i<list.length;i++){
       var p = list[i];
       if(!p.k) p.k = p.n + "#" + i;
+      if(p.rid === undefined || p.rid === null || p.rid === ""){
+        var rm = String(p.k || "").match(/#(\d+)$/);
+        p.rid = rm ? Number(rm[1]) : i;
+      }
       if(!p.c1){ var pal = PALETTE[i % PALETTE.length]; p.c1 = pal[0]; p.c2 = pal[1]; }
       if(!p.ic) p.ic = guessIcon(p.n);
       if(p.img) p.img = imgUrl(p.img);
