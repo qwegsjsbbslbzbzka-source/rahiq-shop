@@ -1103,6 +1103,7 @@ body.side-icons .sidetoggle svg{transform:rotate(180deg)}
         if(t - off <= 6) cur = blocks[i].getAttribute("data-g") || "";
         else break;
       }
+      if((window.pageYOffset || 0) <= 20) cur = "";   /* في أول الصفحة: الكل */
       if(cur !== activeG){ activeG = cur; highlightSide(); }
     }
     window.addEventListener("scroll", function(){
