@@ -63,8 +63,12 @@ jobs:
                   rel = '/' + os.path.relpath(p, '.').replace(os.sep, '/')
                   files[rel] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
           print('local files', len(files))
-          site = req('GET', API + '/sites/' + SITE)
-          print('site ok', site.get('name'), site.get('defaultUrl'))
+          sites = req('GET', API + '/sites?pageSize=100')
+          names = [s['name'] for s in sites.get('sites', [])]
+          print('sites', names)
+          if ('sites/' + SITE) not in names:
+              req('POST', API + '/projects/rahiq-shop/sites?siteId=' + SITE, {})
+              print('created site', SITE)
           v = req('POST', API + '/sites/' + SITE + '/versions', {'config': {'public': 'public'}})
           vname = v['name']
           print('version', vname)
