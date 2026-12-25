@@ -83,9 +83,9 @@ jobs:
           for h in need:
               p = byhash[h]
               ct = TYPES.get(os.path.splitext(p)[1].lower(), 'application/octet-stream')
-              body = gzip.compress(open('.' + p, 'rb').read())
+              body = open('.' + p, 'rb').read()
               r = urllib.request.Request(up + '/' + h, data=body, method='POST',
-                  headers={'Content-Type': ct, 'Content-Encoding': 'gzip'})
+                  headers={'Content-Type': 'application/octet-stream'})
               try:
                   urllib.request.urlopen(r).read()
               except urllib.error.HTTPError as e:
