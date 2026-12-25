@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           cd public
           python3 - <<'PY'
-          import hashlib, json, os, urllib.request, gzip
+          import hashlib, json, os, urllib.request, urllib.error, gzip
           AT = os.environ['AT']
           API = 'https://firebasehosting.googleapis.com/v1beta1'
           SITE = 'rahiq-shop'
@@ -47,9 +47,15 @@ jobs:
               data = None if payload is None else json.dumps(payload).encode()
               r = urllib.request.Request(url, data=data, method=method,
                   headers={'Authorization': 'Bearer ' + AT, 'Content-Type': 'application/json'})
-              with urllib.request.urlopen(r) as resp:
-                  raw = resp.read()
-                  return json.loads(raw) if raw else {}
+              try:
+                  with urllib.request.urlopen(r) as resp:
+                      raw = resp.read()
+                      return json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  body = e.read().decode('utf-8', 'replace')
+                  print('HTTP', e.code, method, url)
+                  print(body[:1500])
+                  raise
           files = {}
           for root, dirs, names in os.walk('.'):
               for n in names:
@@ -57,6 +63,8 @@ jobs:
                   rel = '/' + os.path.relpath(p, '.').replace(os.sep, '/')
                   files[rel] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
           print('local files', len(files))
+          site = req('GET', API + '/sites/' + SITE)
+          print('site ok', site.get('name'), site.get('defaultUrl'))
           v = req('POST', API + '/sites/' + SITE + '/versions', {'config': {'public': 'public'}})
           vname = v['name']
           print('version', vname)
