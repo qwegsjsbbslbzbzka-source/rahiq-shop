@@ -32,8 +32,6 @@ jobs:
           echo "files: $(ls public | wc -l)"
           echo "images: $(ls public | grep -c '^item_')"
       - name: Deploy to Firebase Hosting
-        env:
-          GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
         run: |
           printf '{"hosting":{"public":"public","ignore":["firebase.json","**/.*"]}}' > firebase.json
           npx --yes firebase-tools@13 deploy --only hosting --project rahiq-shop --non-interactive
