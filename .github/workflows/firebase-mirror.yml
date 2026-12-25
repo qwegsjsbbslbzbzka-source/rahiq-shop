@@ -86,7 +86,13 @@ jobs:
               body = gzip.compress(open('.' + p, 'rb').read())
               r = urllib.request.Request(up + '/' + h, data=body, method='POST',
                   headers={'Content-Type': ct, 'Content-Encoding': 'gzip'})
-              urllib.request.urlopen(r).read()
+              try:
+                  urllib.request.urlopen(r).read()
+              except urllib.error.HTTPError as e:
+                  print('UPLOAD', e.code, 'for', p, 'ct', ct, 'bytes', len(body))
+                  print('UPLOADURL', up)
+                  print('BODY', e.read().decode('utf-8', 'replace')[:800])
+                  raise
           print('uploaded', len(need))
           req('PATCH', API + '/' + vname + '?update_mask=status', {'status': 'FINALIZED'})
           rel = req('POST', P + '/sites/' + SITE + '/releases?versionName=' + vname, {'message': 'mirror from pages.dev'})
