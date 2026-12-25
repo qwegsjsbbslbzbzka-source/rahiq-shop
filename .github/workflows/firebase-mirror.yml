@@ -1,0 +1,39 @@
+name: Mirror live site to Firebase Hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: firebase-mirror
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/96658720684/locations/global/workloadIdentityPools/github/providers/github-oidc
+          service_account: firebase-deployer@rahiq-shop.iam.gserviceaccount.com
+      - name: Mirror live site from pages.dev
+        run: |
+          set -euo pipefail
+          mkdir -p public
+          curl -fsSL https://rahiqshop.pages.dev/ -o public/index.html
+          grep -oE 'item_[0-9]+\.webp' public/index.html | sort -u > /tmp/imgs.txt
+          while read -r f; do curl -fsSL "https://rahiqshop.pages.dev/$f" -o "public/$f"; done < /tmp/imgs.txt
+          for f in manifest.json sw.js offline.html og.png icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png sheet.csv; do curl -fsSL "https://rahiqshop.pages.dev/$f" -o "public/$f" || true; done
+          echo "files: $(ls public | wc -l)"
+          echo "images: $(ls public | grep -c '^item_')"
+      - name: Deploy to Firebase Hosting
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
+        run: |
+          printf '{"hosting":{"public":"public","ignore":["firebase.json","**/.*"]}}' > firebase.json
+          npx --yes firebase-tools@13 deploy --only hosting --project rahiq-shop --non-interactive
