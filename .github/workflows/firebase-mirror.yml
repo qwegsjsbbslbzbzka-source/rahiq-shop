@@ -70,7 +70,7 @@ jobs:
           if ('projects/' + SITE + '/sites/' + SITE) not in names:
               req('POST', P + '/sites?siteId=' + SITE, {})
               print('created site', SITE)
-          v = req('POST', P + '/sites/' + SITE + '/versions', {'config': {'public': 'public'}})
+          v = req('POST', P + '/sites/' + SITE + '/versions', {'config': {}})
           vname = v['name']
           print('version', vname)
           pop = req('POST', API + '/' + vname + ':populateFiles', {'files': files})
