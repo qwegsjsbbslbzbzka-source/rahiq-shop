@@ -83,7 +83,7 @@ jobs:
               p = byhash[h]
               body = gzip.compress(open('.' + p, 'rb').read())
               r = urllib.request.Request(up + '/' + h, data=body, method='POST',
-                  headers={'Authorization': 'Bearer ' + AT, 'Content-Type': 'application/octet-stream'})
+                  headers={'Content-Type': 'application/octet-stream'})
               urllib.request.urlopen(r).read()
           print('uploaded', len(need))
           req('PATCH', API + '/' + vname + '?update_mask=status', {'status': 'FINALIZED'})
