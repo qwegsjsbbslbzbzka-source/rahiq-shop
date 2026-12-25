@@ -63,13 +63,14 @@ jobs:
                   rel = '/' + os.path.relpath(p, '.').replace(os.sep, '/')
                   files[rel] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
           print('local files', len(files))
-          sites = req('GET', API + '/sites?pageSize=100')
+          P = API + '/projects/' + SITE
+          sites = req('GET', P + '/sites?pageSize=100')
           names = [s['name'] for s in sites.get('sites', [])]
           print('sites', names)
-          if ('sites/' + SITE) not in names:
-              req('POST', API + '/projects/rahiq-shop/sites?siteId=' + SITE, {})
+          if ('projects/' + SITE + '/sites/' + SITE) not in names:
+              req('POST', P + '/sites?siteId=' + SITE, {})
               print('created site', SITE)
-          v = req('POST', API + '/sites/' + SITE + '/versions', {'config': {'public': 'public'}})
+          v = req('POST', P + '/sites/' + SITE + '/versions', {'config': {'public': 'public'}})
           vname = v['name']
           print('version', vname)
           pop = req('POST', API + '/' + vname + ':populateFiles', {'files': files})
@@ -86,6 +87,6 @@ jobs:
               urllib.request.urlopen(r).read()
           print('uploaded', len(need))
           req('PATCH', API + '/' + vname + '?update_mask=status', {'status': 'FINALIZED'})
-          rel = req('POST', API + '/sites/' + SITE + '/releases?versionName=' + vname, {'message': 'mirror from pages.dev'})
+          rel = req('POST', P + '/sites/' + SITE + '/releases?versionName=' + vname, {'message': 'mirror from pages.dev'})
           print('released', rel.get('name'))
           PY
