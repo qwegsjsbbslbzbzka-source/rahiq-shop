@@ -79,11 +79,13 @@ jobs:
           byhash = {}
           for k, h in files.items():
               byhash.setdefault(h, k)
+          TYPES = {'.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.png': 'image/png', '.csv': 'text/csv'}
           for h in need:
               p = byhash[h]
+              ct = TYPES.get(os.path.splitext(p)[1].lower(), 'application/octet-stream')
               body = gzip.compress(open('.' + p, 'rb').read())
               r = urllib.request.Request(up + '/' + h, data=body, method='POST',
-                  headers={'Content-Type': 'application/octet-stream'})
+                  headers={'Content-Type': ct, 'Content-Encoding': 'gzip'})
               urllib.request.urlopen(r).read()
           print('uploaded', len(need))
           req('PATCH', API + '/' + vname + '?update_mask=status', {'status': 'FINALIZED'})
