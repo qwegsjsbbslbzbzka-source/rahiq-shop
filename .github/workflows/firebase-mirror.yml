@@ -21,17 +21,59 @@ jobs:
         with:
           workload_identity_provider: projects/96658720684/locations/global/workloadIdentityPools/github/providers/github-oidc
           service_account: firebase-deployer@rahiq-shop.iam.gserviceaccount.com
+          token_format: access_token
       - name: Mirror live site from pages.dev
         run: |
           set -euo pipefail
           mkdir -p public
           curl -fsSL https://rahiqshop.pages.dev/ -o public/index.html
-          grep -oE 'item_[0-9]+\.webp' public/index.html | sort -u > /tmp/imgs.txt
+          grep -oE 'item_[0-9]+[.]webp' public/index.html | sort -u > /tmp/imgs.txt
           while read -r f; do curl -fsSL "https://rahiqshop.pages.dev/$f" -o "public/$f"; done < /tmp/imgs.txt
           for f in manifest.json sw.js offline.html og.png icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png sheet.csv; do curl -fsSL "https://rahiqshop.pages.dev/$f" -o "public/$f" || true; done
           echo "files: $(ls public | wc -l)"
           echo "images: $(ls public | grep -c '^item_')"
-      - name: Deploy to Firebase Hosting
+      - name: Deploy to Firebase Hosting via REST
+        env:
+          AT: ${{ steps.auth.outputs.access_token }}
         run: |
-          printf '{"hosting":{"public":"public","ignore":["firebase.json","**/.*"]}}' > firebase.json
-          npx --yes firebase-tools@latest deploy --only hosting --project rahiq-shop --non-interactive
+          set -euo pipefail
+          cd public
+          python3 - <<'PY'
+          import hashlib, json, os, urllib.request, gzip
+          AT = os.environ['AT']
+          API = 'https://firebasehosting.googleapis.com/v1beta1'
+          SITE = 'rahiq-shop'
+          def req(method, url, payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              r = urllib.request.Request(url, data=data, method=method,
+                  headers={'Authorization': 'Bearer ' + AT, 'Content-Type': 'application/json'})
+              with urllib.request.urlopen(r) as resp:
+                  raw = resp.read()
+                  return json.loads(raw) if raw else {}
+          files = {}
+          for root, dirs, names in os.walk('.'):
+              for n in names:
+                  p = os.path.join(root, n)
+                  rel = '/' + os.path.relpath(p, '.').replace(os.sep, '/')
+                  files[rel] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+          print('local files', len(files))
+          v = req('POST', API + '/sites/' + SITE + '/versions', {'config': {'public': 'public'}})
+          vname = v['name']
+          print('version', vname)
+          pop = req('POST', API + '/' + vname + ':populateFiles', {'files': files})
+          up = pop['uploadUrl']
+          need = pop.get('uploadRequiredHashes', [])
+          byhash = {}
+          for k, h in files.items():
+              byhash.setdefault(h, k)
+          for h in need:
+              p = byhash[h]
+              body = gzip.compress(open('.' + p, 'rb').read())
+              r = urllib.request.Request(up + '/' + h, data=body, method='POST',
+                  headers={'Authorization': 'Bearer ' + AT, 'Content-Type': 'application/octet-stream'})
+              urllib.request.urlopen(r).read()
+          print('uploaded', len(need))
+          req('PATCH', API + '/' + vname + '?update_mask=status', {'status': 'FINALIZED'})
+          rel = req('POST', API + '/sites/' + SITE + '/releases?versionName=' + vname, {'message': 'mirror from pages.dev'})
+          print('released', rel.get('name'))
+          PY
